@@ -8,18 +8,18 @@
 
 This is the FastAPI backend and AI orchestration layer for **Fabricated**, a procedural true-crime mystery game. 
 
-This API utilizes a custom 3-step generation pipeline with strict Pydantic schema validation to force a Large Language Model (Llama 3 70B via Groq) to design logically sound, hallucination-free murder mysteries on the fly.
+This API utilizes a custom 3-step generation pipeline with strict Pydantic schema validation to guide a large language model (Llama 3 70B via Groq) towards structured, internally consistent fictional mysteries. Schema validation checks structure, not logical correctness.
 
 The frontend is a separate Next.js React application that consumes this API to render a digital evidence board.
 
 ## The Problem Solved
 LLMs are notoriously bad at generating playable logic puzzles in a single shot. They hallucinate clues, contradict their own timelines, and accidentally hand the player "silver bullet" instant wins.
 
-This backend solves that through architectural constraints:
+This backend addresses that through architectural constraints:
 1. **The Core Truth:** The AI generates the foundational plot, the killer, and the specific alibi flaw first.
 2. **The Cast:** The "Truth" is injected into the next prompt to generate an array of innocent suspects with airtight alibis, plus the killer.
-3. **The Evidence:** The entire state is injected into a final prompt, forcing the AI to build circumstantial clues around the established timeline without breaking the logic.
-4. **The Sanitizer:** Before the data ever reaches the frontend client, a Python utility strips the absolute truth, ensuring players cannot inspect the network tab to cheat.
+3. **The Evidence:** The entire state is injected into a final prompt, guiding the model to build circumstantial clues around the established timeline.
+4. **The Sanitizer:** Before the data ever reaches the frontend client, a Python utility strips the absolute truth, reducing direct disclosure of solution fields in client responses.
 
 ## Tech Stack
 * **Python 3**
@@ -27,7 +27,7 @@ This backend solves that through architectural constraints:
 * **Pydantic V2:** Strict data validation and schema generation.
 * **Groq API:** Utilizing `llama-3.3-70b-versatile` for lightning fast structured JSON outputs.
 * **Supabase (PostgreSQL):** Persistent case storage and state management.
-* **SlowAPI:** IP-based rate limiting to prevent API abuse in production.
+* **SlowAPI:** IP-based rate limiting to mitigate API abuse.
 
 ## Current Endpoints
 * `GET /` : Health check.
@@ -60,6 +60,10 @@ SUPABASE_KEY=your_supabase_service_key
 ```bash
 uvicorn main:app --reload
 ```
+
+## Known limitations
+
+Generated cases and AI verdicts may contain logical inconsistencies. Prompt constraints and schema validation do not guarantee correctness or resistance to prompt injection. Review access controls, CORS, session handling and rate-limit behaviour before treating this as production-grade infrastructure.
 
 ## Future Scope
 * **AI Interrogation Endpoints:** Chatting directly with suspects, bounded by the generated truth schema to prevent jailbreaking.
